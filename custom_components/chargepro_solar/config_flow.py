@@ -47,7 +47,7 @@ class ChargeProConfigFlow(ConfigFlow, domain=DOMAIN):
         assert self._info is not None
         if user_input is not None:
             return self.async_create_entry(
-                title=f"{self._info.title or self._info.name} ({self._info.address[-5:]})",
+                title=f"{self._info.name} ({self._info.address[-5:]})",
                 data={
                     CONF_NAME: self._info.name,
                     CONF_ADDRESS: self._info.address,
@@ -64,28 +64,31 @@ class ChargeProConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Manual entry: pick from discovered devices or type the MAC."""
         errors: dict[str, str] = {}
-        candidates = {
-            si.address: si.address
+        discovered = {
+            si.address: si.name
             for si in bluetooth.async_discovered_service_info(self.hass)
             if _matches(si)
         }
+        candidates = {
+            address: f"{name} ({address})" for address, name in discovered.items()
+        }
         if user_input is not None:
-            address = user_input[CONF_ADDRESS].upper()
-            existing = self._async_current_ids()
-            if address in existing:
+            address = user_input[CONF_ADDRESS].strip().upper()
+            if address in self._async_current_ids():
                 errors[CONF_ADDRESS] = "already_configured"
             else:
                 await self.async_set_unique_id(address)
                 self._abort_if_unique_id_configured()
-                name = candidates.get(address, user_input.get(CONF_NAME) or address)
                 return self.async_create_entry(
-                    title=f"ChargePro ({address[-5:]})", data={CONF_ADDRESS: address, CONF_NAME: name}
+                    title=f"ChargePro ({address[-5:]})",
+                    data={
+                        CONF_ADDRESS: address,
+                        CONF_NAME: discovered.get(address, address),
+                    },
                 )
         schema = vol.Schema(
             {
-                vol.Optional(CONF_ADDRESS, description="suggested"): vol.In(
-                    candidates, msg_invalid_choice="device not advertising yet"
-                )
+                vol.Required(CONF_ADDRESS): vol.In(candidates)
                 if candidates
                 else cv.string,
             }
