@@ -34,12 +34,21 @@ Bluetooth — see [PROTOCOL.md](PROTOCOL.md) for the wire format.
 
 ## Installation
 
-### HACS
+### HACS (recommended)
 
-1. Add this repository as a custom repository:
-   HACS → ⋮ → Custom repositories → `https://github.com/jbff/ha-chargepro`
-   (type: Integration)
-2. Download "ChargePro Solar" from HACS and restart Home Assistant.
+ChargePro Solar is available in the default HACS store.
+
+[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jbff&repository=ha-chargepro&category=integration)
+
+1. In Home Assistant, open **HACS** and search for **ChargePro Solar**
+   (or use the button above).
+2. Click **Download**, then restart Home Assistant.
+
+If it doesn't show up in the search (for example on an older HACS
+installation whose store data hasn't refreshed yet), add it as a custom
+repository instead: HACS → ⋮ → **Custom repositories** →
+`https://github.com/jbff/ha-chargepro` (type: **Integration**), then
+download "ChargePro Solar" and restart Home Assistant.
 
 ### Manual
 
